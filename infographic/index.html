@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Prompt Engineering Playbook 2026</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Indie+Flower&family=Patrick+Hand&display=swap');
+
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --chalk-white: #e8e4d9;
+  --chalk-yellow: #f5e6a3;
+  --chalk-blue: #a3d5f5;
+  --chalk-pink: #f5a3c7;
+  --chalk-green: #a3f5b7;
+  --chalk-orange: #f5c9a3;
+  --board-dark: #1a2e1a;
+  --board-mid: #243524;
+  --board-light: #2d4030;
+}
+
+body {
+  background: #111;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  padding: 20px;
+  font-family: 'Patrick Hand', cursive;
+}
+
+.chalkboard {
+  position: relative;
+  width: 100%;
+  max-width: 1400px;
+  background:
+    /* subtle scratches */
+    repeating-linear-gradient(
+      87deg,
+      transparent,
+      transparent 120px,
+      rgba(255,255,255,0.008) 120px,
+      rgba(255,255,255,0.008) 121px
+    ),
+    repeating-linear-gradient(
+      2deg,
+      transparent,
+      transparent 80px,
+      rgba(255,255,255,0.006) 80px,
+      rgba(255,255,255,0.006) 81px
+    ),
+    /* main texture gradient */
+    radial-gradient(ellipse at 20% 15%, #2d4a30 0%, transparent 50%),
+    radial-gradient(ellipse at 75% 40%, #2a4528 0%, transparent 45%),
+    radial-gradient(ellipse at 50% 80%, #2d4030 0%, transparent 50%),
+    radial-gradient(ellipse at 10% 60%, #263d28 0%, transparent 40%),
+    radial-gradient(ellipse at 90% 85%, #284228 0%, transparent 40%),
+    linear-gradient(180deg, #1e3320 0%, #1a2e1a 30%, #1d3120 60%, #1a2e1a 100%);
+  color: var(--chalk-white);
+  padding: 60px 50px 50px;
+  border-radius: 4px;
+  overflow: hidden;
+  /* wooden frame */
+  border: 12px solid #3d2b1f;
+  box-shadow:
+    inset 0 0 80px rgba(0,0,0,0.4),
+    inset 0 0 20px rgba(0,0,0,0.2),
+    0 0 0 4px #2a1d12,
+    0 0 0 8px #4a3728,
+    0 0 0 10px #2a1d12,
+    0 8px 30px rgba(0,0,0,0.6);
+}
+
+/* Chalk dust particles */
+.chalk-dust {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 10;
+  overflow: hidden;
+}
+
+.dust-particle {
+  position: absolute;
+  background: rgba(255,255,255,0.4);
+  border-radius: 50%;
+  animation: dustFloat linear infinite;
+}
+
+@keyframes dustFloat {
+  0% {
+    transform: translateY(0) translateX(0) scale(1);
+    opacity: 0;
+  }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.3; }
+  100% {
+    transform: translateY(-120px) translateX(30px) scale(0.3);
+    opacity: 0;
+  }
+}
+
+/* Erased chalk smudge effects */
+.smudge {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.smudge-1 {
+  top: 320px;
+  right: 80px;
+  width: 180px;
+  height: 60px;
+  background: radial-gradient(ellipse, rgba(200,210,200,0.06) 0%, transparent 70%);
+  transform: rotate(-5deg);
+}
+
+.smudge-2 {
+  bottom: 600px;
+  left: 120px;
+  width: 150px;
+  height: 45px;
+  background: radial-gradient(ellipse, rgba(220,220,210,0.05) 0%, transparent 70%);
+  transform: rotate(3deg);
+}
+
+.smudge-3 {
+  top: 50%;
+  left: 45%;
+  width: 200px;
+  height: 50px;
+  background: radial-gradient(ellipse, rgba(200,220,200,0.04) 0%, transparent 65%);
+  transform: rotate(-8deg);
+}
+
+/* Chalk text base styles */
+.chalk-text {
+  text-shadow:
+    0 0 5px rgba(255,255,255,0.15),
+    0 0 2px rgba(255,255,255,0.1);
+  filter: url(#chalk-texture);
+}
+
+/* TITLE SECTION */
+.title-section {
+  text-align: center;
+  margin-bottom: 45px;
+  padding-bottom: 30px;
+  border-bottom: 2px dashed rgba(232,228,217,0.25);
+  position: relative;
+}
+
+.title-section::after {
+  content: '~ ~ ~';
+  position: absolute;
+  bottom: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 14px;
+  color: rgba(232,228,217,0.3);
+  letter-spacing: 8px;
+}
+
+.main-title {
+  font-family: 'Caveat', cursive;
+  font-size: clamp(2.5rem, 5vw, 4.2rem);
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: var(--chalk-yellow);
+  text-shadow:
+    0 0 10px rgba(245,230,163,0.3),
+    0 0 3px rgba(245,230,163,0.2),
+    2px 2px 0 rgba(0,0,0,0.3);
+  margin-bottom: 8px;
+  line-height: 1.2;
+}
+
+.subtitle {
+  font-family: 'Indie Flower', cursive;
+  font-size: clamp(1.1rem, 2.2vw, 1.6rem);
+  color: var(--chalk-blue);
+  letter-spacing: 4px;
+  text-shadow:
+    0 0 8px rgba(163,213,245,0.2),
+    1px 1px 0 rgba(0,0,0,0.3);
+}
+
+/* Star doodles near title */
+.star-doodle {
+  position: absolute;
+  color: var(--chalk-yellow);
+  font-size: 1.2rem;
+  opacity: 0.5;
+  text-shadow: 0 0 4px rgba(245,230,163,0.3);
+}
+.star-doodle.left { left: 30px; top: 15px; }
+.star-doodle.right { right: 30px; top: 15px; }
+.star-doodle.left2 { left: 80px; top: 50px; font-size: 0.8rem; }
+.star-doodle.right2 { right: 75px; top: 55px; font-size: 0.9rem; }
+
+/* Grid layout */
+.content-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto auto auto;
+  gap: 35px 40px;
+}
+
+/* Section base */
+.section {
+  position: relative;
+}
+
+.section-number {
+  font-family: 'Caveat', cursive;
+  font-size: 0.85rem;
+  color: rgba(232,228,217,0.35);
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  margin-bottom: 4px;
+}
+
+.section-title {
+  font-family: 'Caveat', cursive;
+  font-size: clamp(1.6rem, 2.8vw, 2.2rem);
+  font-weight: 700;
+  margin-bottom: 15px;
+  padding-bottom: 8px;
+  position: relative;
+  display: inline-block;
+}
+
+.section-title::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, currentColor 0%, currentColor 30%, transparent 30%, transparent 35%, currentColor 35%, currentColor 70%, transparent 70%, transparent 75%, currentColor 75%, currentColor 100%);
+  opacity: 0.5;
+}
+
+/* SECTION 1 — THE BIG SHIFT */
+.section-shift .section-title { color: var(--chalk-yellow); }
+
+.shift-arrow-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  flex-wrap: wrap;
+}
+
+.shift-box {
+  font-family: 'Caveat', cursive;
+  font-size: 1.3rem;
+  padding: 8px 16px;
+  border: 1.5px dashed rgba(245,230,163,0.4);
+  border-radius: 4px;
+  color: var(--chalk-yellow);
+  position: relative;
+}
+
+.shift-box.old {
+  opacity: 0.5;
+  text-decoration: line-through;
+  text-decoration-color: rgba(245,100,100,0.5);
+}
+
+.shift-arrow {
+  font-size: 2rem;
+  color: var(--chalk-yellow);
+  opacity: 0.7;
+  animation: arrowPulse 2s ease-in-out infinite;
+}
+
+@keyframes arrowPulse {
+  0%, 100% { opacity: 0.5; transform: translateX(0); }
+  50% { opacity: 0.9; transform: translateX(4px); }
+}
+
+.stat-callout {
+  font-family: 'Patrick Hand', cursive;
+  font-size: 1.15rem;
+  color: var(--chalk-pink);
+  margin: 14px 0;
+  padding: 10px 14px;
+  border-left: 3px solid rgba(245,163,199,0.3);
+  text-shadow: 0 0 6px rgba(245,163,199,0.15);
+  line-height: 1.5;
+}
+
+.stat-number {
+  font-family: 'Caveat', cursive;
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--chalk-pink);
+  text-shadow: 0 0 10px rgba(245,163,199,0.25);
+}
+
+.shift-bullet {
+  font-family: 'Indie Flower', cursive;
+  font-size: 1.05rem;
+  color: var(--chalk-white);
+  opacity: 0.85;
+  margin-top: 10px;
+  padding-left: 20px;
+  position: relative;
+  line-height: 1.5;
+}
+
+.shift-bullet::before {
+  content: '>';
+  position: absolute;
+  left: 2px;
+  color: var(--chalk-green);
+  font-weight: bold;
+}
+
+/* SECTION 2 — THE FRAMEWORK STACK */
+.section-framework .section-title { color: var(--chalk-blue); }
+
+.pyramid-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  margin-top: 10px;
+}
+
+.pyramid-level {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 10px 16px;
+  position: relative;
+  width: 100%;
+}
+
+.pyramid-name {
+  font-family: 'Caveat', cursive;
+  font-size: 1.2rem;
+  font-weight: 700;
+  min-width: 140px;
+  text-align: right;
+  padding-right: 14px;
+}
+
+.pyramid-connector {
+  width: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: rgba(232,228,217,0.3);
+  font-size: 0.7rem;
+}
+
+.pyramid-label {
+  font-family: 'Indie Flower', cursive;
+  font-size: 0.9rem;
+  opacity: 0.7;
+  min-width: 140px;
+  padding-left: 14px;
+  text-align: left;
+}
+
+.pyramid-level:not(:last-child)::after {
+  content: '|';
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(232,228,217,0.25);
+  font-size: 0.8rem;
+  z-index: 2;
+}
+
+.p-top .pyramid-name { color: var(--chalk-pink); }
+.p-mid1 .pyramid-name { color: var(--chalk-orange); }
+.p-mid2 .pyramid-name { color: var(--chalk-yellow); }
+.p-bot .pyramid-name { color: var(--chalk-green); }
+.p-base .pyramid-name { color: var(--chalk-blue); }
+
+.p-base {
+  border-top: 1.5px dashed rgba(232,228,217,0.15);
+  padding-top: 12px;
+  margin-top: 4px;
+}
+
+/* Triangle decorators */
+.pyramid-deco {
+  text-align: center;
+  margin-bottom: 8px;
+  font-size: 0.7rem;
+  color: rgba(232,228,217,0.2);
+  letter-spacing: 3px;
+}
+
+/* SECTION 3 — 5 GOLDEN RULES */
+.section-rules {
+  grid-column: 1 / -1;
+  border: 2px dashed rgba(245,230,163,0.25);
+  border-radius: 8px;
+  padding: 28px 35px;
+  position: relative;
+  background: rgba(0,0,0,0.1);
+}
+
+.section-rules .section-title { color: var(--chalk-yellow); }
+
+.section-rules::before {
+  content: '~ GOLDEN ~';
+  position: absolute;
+  top: -11px;
+  right: 30px;
+  font-family: 'Indie Flower', cursive;
+  font-size: 0.8rem;
+  color: var(--chalk-yellow);
+  background: var(--board-dark);
+  padding: 0 10px;
+  opacity: 0.5;
+  letter-spacing: 3px;
+}
+
+.rules-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px 30px;
+  list-style: none;
+  margin-top: 5px;
+}
+
+.rules-list li {
+  font-family: 'Patrick Hand', cursive;
+  font-size: 1.15rem;
+  padding: 8px 12px;
+  position: relative;
+  padding-left: 50px;
+  line-height: 1.45;
+}
+
+.rule-num {
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: 'Caveat', cursive;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--chalk-yellow);
+  opacity: 0.6;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid rgba(245,230,163,0.25);
+  border-radius: 50%;
+}
+
+.rule-highlight {
+  color: var(--chalk-green);
+  font-weight: 600;
+}
+
+/* SECTION 4 — THE 25-PROMPT ARSENAL */
+.section-arsenal .section-title { color: var(--chalk-green); }
+
+.wheel-container {
+  position: relative;
+  margin-top: 10px;
+}
+
+.wheel-center {
+  text-align: center;
+  font-family: 'Caveat', cursive;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--chalk-white);
+  margin-bottom: 15px;
+  opacity: 0.6;
+}
+
+.wheel-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.wheel-cat {
+  position: relative;
+  padding: 10px 14px 10px 18px;
+  border-left: 3px solid;
+  border-radius: 0 4px 4px 0;
+}
+
+.wheel-cat::before {
+  content: '>';
+  position: absolute;
+  left: 6px;
+  top: 10px;
+  font-size: 0.8rem;
+  opacity: 0.4;
+}
+
+.cat-name {
+  font-family: 'Caveat', cursive;
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+.cat-count {
+  font-family: 'Indie Flower', cursive;
+  font-size: 0.8rem;
+  opacity: 0.5;
+}
+
+.cat-detail {
+  font-family: 'Indie Flower', cursive;
+  font-size: 0.9rem;
+  opacity: 0.7;
+  line-height: 1.4;
+}
+
+.cat-strategic { border-color: var(--chalk-yellow); }
+.cat-strategic .cat-name { color: var(--chalk-yellow); }
+
+.cat-product { border-color: var(--chalk-blue); }
+.cat-product .cat-name { color: var(--chalk-blue); }
+
+.cat-growth { border-color: var(--chalk-green); }
+.cat-growth .cat-name { color: var(--chalk-green); }
+
+.cat-brand { border-color: var(--chalk-pink); }
+.cat-brand .cat-name { color: var(--chalk-pink); }
+
+.cat-meta { border-color: var(--chalk-orange); }
+.cat-meta .cat-name { color: var(--chalk-orange); }
+
+/* Chalk circle decoration around categories */
+.wheel-deco {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 60px;
+  height: 60px;
+  border: 1.5px dashed rgba(232,228,217,0.12);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* SECTION 5 — CLAUDE POWER MOVES */
+.section-power .section-title { color: var(--chalk-pink); }
+
+.power-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 5px;
+}
+
+.power-card {
+  padding: 12px 16px;
+  border: 1.5px dashed rgba(232,228,217,0.15);
+  border-radius: 6px;
+  position: relative;
+  background: rgba(0,0,0,0.08);
+}
+
+.power-card-title {
+  font-family: 'Caveat', cursive;
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.power-card-body {
+  font-family: 'Indie Flower', cursive;
+  font-size: 0.95rem;
+  opacity: 0.8;
+  line-height: 1.4;
+}
+
+.power-card:nth-child(1) .power-card-title { color: var(--chalk-yellow); }
+.power-card:nth-child(2) .power-card-title { color: var(--chalk-blue); }
+.power-card:nth-child(3) .power-card-title { color: var(--chalk-green); }
+.power-card:nth-child(4) .power-card-title { color: var(--chalk-pink); }
+
+.effort-scale {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.effort-level {
+  font-family: 'Caveat', cursive;
+  font-size: 1rem;
+  padding: 2px 10px;
+  border-radius: 3px;
+  border: 1px solid rgba(232,228,217,0.2);
+}
+
+.effort-level.active {
+  background: rgba(245,230,163,0.15);
+  color: var(--chalk-yellow);
+  border-color: rgba(245,230,163,0.4);
+}
+
+.effort-arrow {
+  color: rgba(232,228,217,0.3);
+  font-size: 0.8rem;
+}
+
+/* FOOTER */
+.footer {
+  margin-top: 40px;
+  padding-top: 25px;
+  border-top: 2px dashed rgba(232,228,217,0.15);
+  text-align: center;
+  position: relative;
+}
+
+.footer::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 10%;
+  width: 80%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(232,228,217,0.1) 20%, rgba(232,228,217,0.1) 80%, transparent);
+}
+
+.footer-main {
+  font-family: 'Caveat', cursive;
+  font-size: 1.2rem;
+  color: var(--chalk-yellow);
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+  text-shadow: 0 0 6px rgba(245,230,163,0.15);
+}
+
+.footer-sources {
+  font-family: 'Indie Flower', cursive;
+  font-size: 0.85rem;
+  color: var(--chalk-white);
+  opacity: 0.4;
+  letter-spacing: 1px;
+}
+
+.footer-doodle {
+  margin-top: 12px;
+  font-size: 0.7rem;
+  color: rgba(232,228,217,0.2);
+  letter-spacing: 6px;
+}
+
+/* Chalk tray at bottom */
+.chalk-tray {
+  position: relative;
+  margin: -50px -50px -60px;
+  margin-top: 30px;
+  height: 28px;
+  background: linear-gradient(180deg, #4a3728 0%, #3d2b1f 40%, #2a1d12 100%);
+  border-top: 2px solid #5a4738;
+  box-shadow: inset 0 3px 6px rgba(0,0,0,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  padding: 0 40px;
+}
+
+.chalk-piece {
+  width: 40px;
+  height: 8px;
+  border-radius: 3px;
+  opacity: 0.8;
+  transform: rotate(-2deg);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+.chalk-piece:nth-child(1) { background: #e8e4d9; width: 35px; transform: rotate(1deg); }
+.chalk-piece:nth-child(2) { background: #f5e6a3; width: 28px; transform: rotate(-3deg); }
+.chalk-piece:nth-child(3) { background: #a3d5f5; width: 32px; transform: rotate(2deg); }
+.chalk-piece:nth-child(4) { background: #f5a3c7; width: 25px; transform: rotate(-1deg); }
+.chalk-piece:nth-child(5) { background: #a3f5b7; width: 30px; transform: rotate(4deg); }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .chalkboard {
+    padding: 40px 25px 40px;
+  }
+
+  .content-grid {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .section-rules {
+    grid-column: 1;
+  }
+
+  .rules-list {
+    grid-template-columns: 1fr;
+  }
+
+  .chalk-tray {
+    margin: 20px -25px -40px;
+  }
+
+  .shift-arrow-container {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 500px) {
+  .chalkboard {
+    padding: 30px 15px 30px;
+    border-width: 6px;
+  }
+
+  .main-title {
+    font-size: 1.8rem;
+  }
+
+  .chalk-tray {
+    margin: 20px -15px -30px;
+  }
+}
+
+/* Subtle chalk texture via SVG filter */
+svg.chalk-filter {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+</style>
+</head>
+<body>
+
+<!-- SVG filter for chalky rough edges -->
+<svg class="chalk-filter">
+  <defs>
+    <filter id="chalk-texture">
+      <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.2" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </defs>
+</svg>
+
+<div class="chalkboard">
+
+  <!-- Chalk dust particles -->
+  <div class="chalk-dust" id="dustContainer"></div>
+
+  <!-- Erased smudges -->
+  <div class="smudge smudge-1"></div>
+  <div class="smudge smudge-2"></div>
+  <div class="smudge smudge-3"></div>
+
+  <!-- ===== TITLE ===== -->
+  <div class="title-section">
+    <span class="star-doodle left">&#10023;</span>
+    <span class="star-doodle right">&#10038;</span>
+    <span class="star-doodle left2">&#10047;</span>
+    <span class="star-doodle right2">&#10023;</span>
+    <h1 class="main-title chalk-text">THE PROMPT ENGINEERING PLAYBOOK 2026</h1>
+    <p class="subtitle chalk-text">KUDZUKiAN &times; KMG Intelligence Brief</p>
+  </div>
+
+  <!-- ===== CONTENT GRID ===== -->
+  <div class="content-grid">
+
+    <!-- SECTION 1 — THE BIG SHIFT -->
+    <div class="section section-shift">
+      <div class="section-number">&mdash; Section 01</div>
+      <h2 class="section-title chalk-text">&#9997; THE BIG SHIFT</h2>
+
+      <div class="shift-arrow-container">
+        <div class="shift-box old chalk-text">Prompt Engineering</div>
+        <span class="shift-arrow">&#10230;</span>
+        <div class="shift-box chalk-text">Context Engineering</div>
+      </div>
+
+      <div class="stat-callout chalk-text">
+        <span class="stat-number">82%</span> of IT leaders say prompts alone aren't enough (2026)
+      </div>
+
+      <p class="shift-bullet chalk-text">
+        It's not WHAT you say &mdash; it's what DATA the model sees
+      </p>
+    </div>
+
+    <!-- SECTION 2 — THE FRAMEWORK STACK -->
+    <div class="section section-framework">
+      <div class="section-number">&mdash; Section 02</div>
+      <h2 class="section-title chalk-text">&#9651; THE FRAMEWORK STACK</h2>
+
+      <div class="pyramid-deco">&#9651;&nbsp;&nbsp;&#9651;&nbsp;&nbsp;&#9651;</div>
+
+      <div class="pyramid-stack">
+        <div class="pyramid-level p-top">
+          <span class="pyramid-name chalk-text">Graph-of-Thoughts</span>
+          <span class="pyramid-connector">&bull;</span>
+          <span class="pyramid-label chalk-text">Complex interconnected problems</span>
+        </div>
+        <div class="pyramid-level p-mid1">
+          <span class="pyramid-name chalk-text">Tree-of-Thoughts</span>
+          <span class="pyramid-connector">&bull;</span>
+          <span class="pyramid-label chalk-text">Multi-path strategy</span>
+        </div>
+        <div class="pyramid-level p-mid2">
+          <span class="pyramid-name chalk-text">Chain-of-Thought</span>
+          <span class="pyramid-connector">&bull;</span>
+          <span class="pyramid-label chalk-text">Step-by-step reasoning</span>
+        </div>
+        <div class="pyramid-level p-bot">
+          <span class="pyramid-name chalk-text">ReAct</span>
+          <span class="pyramid-connector">&bull;</span>
+          <span class="pyramid-label chalk-text">Research + Action</span>
+        </div>
+        <div class="pyramid-level p-base">
+          <span class="pyramid-name chalk-text">Constitutional AI</span>
+          <span class="pyramid-connector">&bull;</span>
+          <span class="pyramid-label chalk-text">Safety &amp; alignment guardrails</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3 — 5 GOLDEN RULES -->
+    <div class="section section-rules">
+      <div class="section-number">&mdash; Section 03</div>
+      <h2 class="section-title chalk-text">&#9733; 5 GOLDEN RULES</h2>
+
+      <ul class="rules-list">
+        <li class="chalk-text">
+          <span class="rule-num">1</span>
+          <span class="rule-highlight">Clarity</span> &gt; Cleverness
+        </li>
+        <li class="chalk-text">
+          <span class="rule-num">2</span>
+          Tell what <span class="rule-highlight">TO DO</span>, not what NOT to do
+        </li>
+        <li class="chalk-text">
+          <span class="rule-num">3</span>
+          <span class="rule-highlight">XML tags</span> are Claude's native language
+        </li>
+        <li class="chalk-text">
+          <span class="rule-num">4</span>
+          <span class="rule-highlight">3 examples</span> &gt; 300 words of instructions
+        </li>
+        <li class="chalk-text">
+          <span class="rule-num">5</span>
+          <span class="rule-highlight">Constraints</span> are the most powerful lever
+        </li>
+      </ul>
+    </div>
+
+    <!-- SECTION 4 — THE 25-PROMPT ARSENAL -->
+    <div class="section section-arsenal">
+      <div class="section-number">&mdash; Section 04</div>
+      <h2 class="section-title chalk-text">&#9881; THE 25-PROMPT ARSENAL</h2>
+
+      <div class="wheel-container">
+        <div class="wheel-center chalk-text">5 Categories &times; 5 Prompts = 25</div>
+        <div class="wheel-deco"></div>
+
+        <div class="wheel-categories">
+          <div class="wheel-cat cat-strategic">
+            <div class="cat-name chalk-text">Strategic <span class="cat-count">(5 prompts)</span></div>
+            <div class="cat-detail chalk-text">Vision, Market Intel, M&amp;A, Partnerships, Market Entry</div>
+          </div>
+          <div class="wheel-cat cat-product">
+            <div class="cat-name chalk-text">Product &amp; Tech <span class="cat-count">(5 prompts)</span></div>
+            <div class="cat-detail chalk-text">AI Products, Architecture, Data, Security, Multi-Agent</div>
+          </div>
+          <div class="wheel-cat cat-growth">
+            <div class="cat-name chalk-text">Growth &amp; Finance <span class="cat-count">(5 prompts)</span></div>
+            <div class="cat-detail chalk-text">Revenue Engine, Financial Models, Investors, Operations, Analytics</div>
+          </div>
+          <div class="wheel-cat cat-brand">
+            <div class="cat-name chalk-text">Brand &amp; Culture <span class="cat-count">(5 prompts)</span></div>
+            <div class="cat-detail chalk-text">Brand Universe, Content Engine, CX Design, Talent, Crisis</div>
+          </div>
+          <div class="wheel-cat cat-meta">
+            <div class="cat-name chalk-text">Meta &amp; Infrastructure <span class="cat-count">(5 prompts)</span></div>
+            <div class="cat-detail chalk-text">System Prompt Engineer, Prompt Factory, Innovation Lab, Risk Matrix, Business Analyst</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 5 — CLAUDE POWER MOVES -->
+    <div class="section section-power">
+      <div class="section-number">&mdash; Section 05</div>
+      <h2 class="section-title chalk-text">&#9889; CLAUDE POWER MOVES</h2>
+
+      <div class="power-cards">
+        <div class="power-card">
+          <div class="power-card-title chalk-text">Effort Levels</div>
+          <div class="effort-scale">
+            <span class="effort-level active chalk-text">max</span>
+            <span class="effort-arrow">&#8594;</span>
+            <span class="effort-level chalk-text">xhigh</span>
+            <span class="effort-arrow">&#8594;</span>
+            <span class="effort-level chalk-text">high</span>
+            <span class="effort-arrow">&#8594;</span>
+            <span class="effort-level chalk-text">medium</span>
+            <span class="effort-arrow">&#8594;</span>
+            <span class="effort-level chalk-text">low</span>
+          </div>
+        </div>
+
+        <div class="power-card">
+          <div class="power-card-title chalk-text">Adaptive Thinking</div>
+          <div class="power-card-body chalk-text">Let Claude decide when to think deep</div>
+        </div>
+
+        <div class="power-card">
+          <div class="power-card-title chalk-text">Parallel Tool Calls</div>
+          <div class="power-card-body chalk-text">100% boost with XML tags</div>
+        </div>
+
+        <div class="power-card">
+          <div class="power-card-title chalk-text">Self-Correction Chaining</div>
+          <div class="power-card-body chalk-text">Draft &#8594; Review &#8594; Refine</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content-grid -->
+
+  <!-- ===== FOOTER ===== -->
+  <div class="footer">
+    <p class="footer-main chalk-text">25 Videos Researched &nbsp;|&nbsp; 25 Prompts Engineered &nbsp;|&nbsp; Built for Billions</p>
+    <p class="footer-sources chalk-text">Sources: Anthropic, AWS, IBM, Deloitte, Simplilearn, MIT Tech Review</p>
+    <div class="footer-doodle">&#10023; &mdash; &#10023; &mdash; &#10023;</div>
+  </div>
+
+  <!-- Chalk tray -->
+  <div class="chalk-tray">
+    <div class="chalk-piece"></div>
+    <div class="chalk-piece"></div>
+    <div class="chalk-piece"></div>
+    <div class="chalk-piece"></div>
+    <div class="chalk-piece"></div>
+  </div>
+
+</div><!-- /chalkboard -->
+
+<script>
+// Generate chalk dust particles
+(function() {
+  const container = document.getElementById('dustContainer');
+  const particleCount = 35;
+
+  for (let i = 0; i < particleCount; i++) {
+    const p = document.createElement('div');
+    p.className = 'dust-particle';
+    const size = Math.random() * 3 + 1;
+    p.style.width = size + 'px';
+    p.style.height = size + 'px';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.top = Math.random() * 100 + '%';
+    p.style.animationDuration = (Math.random() * 8 + 6) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    p.style.opacity = Math.random() * 0.3 + 0.1;
+    container.appendChild(p);
+  }
+})();
+</script>
+
+</body>
+</html>
